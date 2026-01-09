@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html>
+<body style="margin:0;background:#111;color:#fff;text-align:center;font-family:sans-serif">
+
+<canvas id="c" width="600" height="350" style="background:#222;margin:10px auto;display:block"></canvas>
+<p id="ui"></p>
+
+<script>
+const c = document.getElementById("c"), x = c.getContext("2d");
+
+let p={x:20,y:20,s:15,v:3}, k={x:0,y:0,s:10}, d={x:560,y:150,s:25};
+let e=[], w=[], h=3, t=60, key=false, over=false, win=false, lvl=1;
+let m={};
+
+onkeydown=e=>m[e.key]=1;
+onkeyup=e=>m[e.key]=0;
+
+const hit=(a,b)=>a.x<b.x+(b.w||b.s)&&a.x+a.s>b.x&&a.y<b.y+(b.h||b.s)&&a.y+a.s>b.y;
+
+function load(l){
+  key=false; t=60-l*10; p.x=p.y=20;
+  if(l==1){k={x:280,y:160,s:10};e=[{x:200,y:40,s:15,d:1,v:2}];
+    w=[{x:150,y:0,w:20,h:250},{x:300,y:100,w:20,h:250}]}
+  if(l==2){k={x:500,y:50,s:10};
+    e=[{x:200,y:40,s:15,d:1,v:3},{x:400,y:300,s:15,d:-1,v:3}];
+    w=[{x:120,y:0,w:20,h:300},{x:250,y:80,w:20,h:270},{x:380,y:0,w:20,h:260}]}
+  if(l==3){k={x:300,y:300,s:10};
+    e=[{x:150,y:40,s:15,d:1,v:4},{x:300,y:300,s:15,d:-1,v:4},{x:450,y:50,s:15,d:1,v:4}];
+    w=[{x:100,y:0,w:20,h:300},{x:200,y:50,w:20,h:300},{x:300,y:0,w:20,h:250},{x:400,y:80,w:20,h:270}]}
+}
+
+function update(){
+  if(over||win)return;
+  let ox=p.x, oy=p.y;
+  if(m.ArrowUp)p.y-=p.v;
+  if(m.ArrowDown)p.y+=p.v;
+  if(m.ArrowLeft)p.x-=p.v;
+  if(m.ArrowRight)p.x+=p.v;
+
+  w.forEach(o=>hit(p,o)&&(p.x=ox,p.y=oy));
+
+  e.forEach(o=>{
+    o.y+=o.d*o.v;
+    if(o.y<20||o.y>310)o.d*=-1;
+    if(hit(p,o)){h--;p.x=p.y=20;}
+  });
+
+  t-=1/60;
+  if(!key&&hit(p,k))key=true;
+  if(key&&hit(p,d))lvl<3?load(++lvl):win=true;
+  if(h<=0||t<=0)over=true;
+}
+
+function draw(){
+  x.clearRect(0,0,600,350);
+  x.fillStyle="lime";x.fillRect(p.x,p.y,p.s,p.s);
+  if(!key){x.fillStyle="yellow";x.fillRect(k.x,k.y,k.s,k.s)}
+  x.fillStyle=key?"green":"gray";x.fillRect(d.x,d.y,d.s,d.s);
+  x.fillStyle="red";e.forEach(o=>x.fillRect(o.x,o.y,o.s,o.s));
+  x.fillStyle="blue";w.forEach(o=>x.fillRect(o.x,o.y,o.w,o.h));
+  if(over||win){x.fillStyle="#fff";x.font="36px sans-serif";x.fillText(win?"YOU WIN!":"GAME OVER",200,180)}
+  ui.textContent=`Level:${lvl} Health:${h} Time:${t.toFixed(1)} Key:${key?"Yes":"No"}`;
+}
+
+(function loop(){update();draw();requestAnimationFrame(loop)})();
+load(lvl);
+</script>
+</body>
+</html>
